@@ -1,0 +1,6 @@
+# esperado: aceita
+# 50% + 50% = 100%: o produto sai de graça, mas não passa do limite.
+produto brinde = R$ 9,90;
+regra a { quando qtd(brinde) >= 1 entao desconto 50% em brinde; }
+regra b { quando total >= R$ 0,00 entao desconto 50% em brinde; }
+calcular;

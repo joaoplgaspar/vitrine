@@ -53,6 +53,35 @@ def _faixa(op: str, c: int) -> Faixa | None:
     return f.cruzar(TUDO) if f else None
 
 
+def _faixa_escalada(op: str, c: int, k: int) -> Faixa | None:
+    """Inteiros x >= 0 tais que `k * x op c`, com k > 0."""
+    teto, piso = -(-c // k), c // k
+    match op:
+        case ">=":
+            return _faixa(">=", teto)
+        case ">":
+            return _faixa(">", piso)
+        case "<=":
+            return _faixa("<=", piso)
+        case "<":
+            return _faixa("<", teto)
+        case _:
+            return _faixa("==", piso) if c % k == 0 else None
+
+
+def _variavel(e: a.Expr) -> tuple[a.Qtd | a.Total, int] | None:
+    """qtd(p) ou total, sozinho ou multiplicado por constante positiva: (variável, k)."""
+    if isinstance(e, (a.Qtd, a.Total)):
+        return e, 1
+    if isinstance(e, a.Binaria) and e.op == "*":
+        for var, k in ((e.esq, e.dir), (e.dir, e.esq)):
+            if isinstance(var, (a.Qtd, a.Total)) and not contem_variavel(k):
+                valor = avaliar(k, fase="semantico")
+                if valor > 0:
+                    return var, valor
+    return None
+
+
 class AnaliseConflitos:
     def __init__(self, programa: a.Programa, precos: dict[str, int]):
         self.p = programa
@@ -71,14 +100,14 @@ class AnaliseConflitos:
         if not esq_var and not dir_var:
             x, y = avaliar(c.esq, fase="semantico"), avaliar(c.dir, fase="semantico")
             return {} if comparar(c.op, x, y) else None
-        if isinstance(c.esq, (a.Qtd, a.Total)) and not dir_var:
-            var, op, const = c.esq, c.op, c.dir
-        elif isinstance(c.dir, (a.Qtd, a.Total)) and not esq_var:
-            var, op, const = c.dir, _INVERTE[c.op], c.esq
+        if not dir_var and (lado := _variavel(c.esq)):
+            (var, k), op, const = lado, c.op, c.dir
+        elif not esq_var and (lado := _variavel(c.dir)):
+            (var, k), op, const = lado, _INVERTE[c.op], c.esq
         else:
             # forma não analisável (ex.: qtd(a) + qtd(b) >= 3): assume que pode valer sempre
             return {}
-        faixa = _faixa(op, avaliar(const, fase="semantico"))
+        faixa = _faixa_escalada(op, avaliar(const, fase="semantico"), k)
         if faixa is None:
             return None
         chave = "total" if isinstance(var, a.Total) else f"qtd:{var.produto}"
@@ -112,8 +141,9 @@ class AnaliseConflitos:
                     regra.condicao.pos, f"a condição da regra '{regra.nome}' nunca é verdadeira")
             acao = regra.acao
             if isinstance(acao, a.AcaoDesconto) and acao.produto:
-                faixa = r.get(f"qtd:{acao.produto}")
-                if faixa is not None and faixa.maximo == 0:
+                # sem efeito: a condição não vale em nenhum carrinho que tenha o produto
+                com_produto = {f"qtd:{acao.produto}": Faixa(1, None)}
+                if not self._viavel([r, com_produto]):
                     raise erro_semantico(
                         acao.pos, f"a regra '{regra.nome}' nunca tem efeito: o desconto em "
                                   f"'{acao.produto}' só vale quando não há '{acao.produto}' no carrinho")

@@ -1,0 +1,5 @@
+# esperado: aceita
+produto livro = R$ 33,00;
+regra frete_pago   { quando total < R$ 100,00  entao frete R$ 9,90; }
+regra frete_gratis { quando total >= R$ 100,00 entao frete R$ 0,00; }
+calcular;

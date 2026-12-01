@@ -1,0 +1,7 @@
+# esperado: aceita
+# 30% geral + 70% no boné = 100% no boné.
+produto bone   = R$ 49,90;
+produto camisa = R$ 89,90;
+regra geral { quando total >= R$ 50,00 entao desconto 30%; }
+regra promo_bone { quando qtd(bone) >= 1    entao desconto 70% em bone; }
+calcular;

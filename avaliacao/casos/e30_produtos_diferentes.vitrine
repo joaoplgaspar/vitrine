@@ -1,0 +1,7 @@
+# esperado: aceita
+# 70% em cada produto: altos, mas em produtos diferentes não se somam.
+produto lapis  = R$ 2,90;
+produto borracha = R$ 1,90;
+regra a { quando qtd(lapis) >= 1    entao desconto 70% em lapis; }
+regra b { quando qtd(borracha) >= 1 entao desconto 70% em borracha; }
+calcular;
