@@ -1,0 +1,6 @@
+# esperado: recusa conflito_frete
+# Frete grátis acima de R$ 199 e frete expresso fixo para 3 itens ou mais.
+produto vela = R$ 79,90;
+regra frete_gratis   { quando total >= R$ 199,00 entao frete R$ 0,00; }
+regra frete_expresso { quando qtd(vela) >= 3     entao frete R$ 19,90; }
+calcular;

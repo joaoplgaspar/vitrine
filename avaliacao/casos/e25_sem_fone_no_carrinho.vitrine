@@ -1,0 +1,5 @@
+# esperado: recusa regra_morta
+# Sinal trocado: o desconto no fone só valeria com zero fones.
+produto fone = R$ 129,90;
+regra promo_fone { quando qtd(fone) == 0 entao desconto 20% em fone; }
+calcular;

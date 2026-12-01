@@ -1,0 +1,6 @@
+# esperado: recusa regra_morta
+# Um sofá custa R$ 2.000, então "total abaixo de R$ 1.500" nunca tem sofá.
+produto sofa      = R$ 2000,00;
+produto almofada  = R$ 39,90;
+regra promo_sofa { quando total < R$ 1500,00 entao desconto 15% em sofa; }
+calcular;

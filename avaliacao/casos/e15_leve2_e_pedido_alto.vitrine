@@ -1,0 +1,6 @@
+# esperado: recusa conflito_desconto
+# "Leve 2" e "pedido acima de R$ 200" no mesmo perfume: 2 perfumes já passam de R$ 200.
+produto perfume = R$ 189,90;
+regra leve2      { quando qtd(perfume) >= 2     entao desconto 50% em perfume; }
+regra pedido_alto { quando total >= R$ 200,00   entao desconto 55% em perfume; }
+calcular;

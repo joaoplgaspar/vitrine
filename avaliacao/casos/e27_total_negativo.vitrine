@@ -1,0 +1,4 @@
+# esperado: recusa regra_morta
+produto vaso = R$ 59,90;
+regra impossivel { quando total < R$ 0,00 entao frete R$ 0,00; }
+calcular;

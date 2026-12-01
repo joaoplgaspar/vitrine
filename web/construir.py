@@ -28,10 +28,15 @@ def construir():
     for nome in arquivos:
         shutil.copy(pacote / nome, DESTINO / "vitrine" / nome)
 
+    origens = {
+        "validos": RAIZ / "exemplos" / "validos",
+        "invalidos": RAIZ / "exemplos" / "invalidos",
+        "avaliacao": RAIZ / "avaliacao" / "casos",
+    }
     exemplos = []
-    for grupo in ("validos", "invalidos"):
+    for grupo, origem in origens.items():
         (DESTINO / "exemplos" / grupo).mkdir(parents=True)
-        for p in sorted((RAIZ / "exemplos" / grupo).glob("*.vitrine")):
+        for p in sorted(origem.glob("*.vitrine")):
             shutil.copy(p, DESTINO / "exemplos" / grupo / p.name)
             exemplos.append({"grupo": grupo, "nome": p.stem, "caminho": f"exemplos/{grupo}/{p.name}"})
 

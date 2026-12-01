@@ -1,0 +1,6 @@
+# esperado: recusa conflito_frete
+# Erro de digitação nas faixas: entre R$ 99,00 e R$ 99,99 as duas valem.
+produto livro = R$ 33,00;
+regra frete_pago   { quando total < R$ 100,00  entao frete R$ 9,90; }
+regra frete_gratis { quando total >= R$ 99,00  entao frete R$ 0,00; }
+calcular;

@@ -1,0 +1,6 @@
+# esperado: aceita
+# qtd(meia) * 3 >= 9 é o mesmo que qtd(meia) >= 3, exclusivo com qtd(meia) <= 2.
+produto meia = R$ 19,90;
+regra trio  { quando qtd(meia) * 3 >= 9 entao desconto 60% em meia; }
+regra dupla { quando qtd(meia) <= 2     entao desconto 60% em meia; }
+calcular;

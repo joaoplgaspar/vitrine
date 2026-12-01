@@ -1,0 +1,7 @@
+# esperado: recusa conflito_desconto
+# Dois descontos para a loja toda, com condições que valem juntas.
+produto livro  = R$ 59,90;
+produto caneta = R$ 4,90;
+regra semana_livro { quando total >= R$ 100,00 entao desconto 60%; }
+regra volta_aulas  { quando qtd(caneta) >= 1   entao desconto 50%; }
+calcular;

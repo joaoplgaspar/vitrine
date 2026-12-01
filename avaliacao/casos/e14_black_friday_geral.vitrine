@@ -1,0 +1,7 @@
+# esperado: recusa conflito_desconto
+# 50% na loja toda + 60% no tênis: um tênis no carrinho já dispara as duas.
+produto tenis = R$ 299,90;
+produto meia  = R$ 19,90;
+regra bf_loja  { quando total >= R$ 0,00  entao desconto 50%; }
+regra bf_tenis { quando qtd(tenis) >= 1   entao desconto 60% em tenis; }
+calcular;

@@ -1,0 +1,7 @@
+# esperado: recusa conflito_desconto
+# Três campanhas pequenas que, juntas, passam de 100%.
+produto cafeteira = R$ 349,00;
+regra aniversario { quando total >= R$ 100,00     entao desconto 40% em cafeteira; }
+regra combo       { quando qtd(cafeteira) >= 1   entao desconto 35% em cafeteira; }
+regra fidelidade  { quando total >= R$ 300,00     entao desconto 30% em cafeteira; }
+calcular;

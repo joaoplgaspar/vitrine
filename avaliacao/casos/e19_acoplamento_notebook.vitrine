@@ -1,0 +1,6 @@
+# esperado: aceita
+# Dois notebooks custam R$ 7.000, então "total abaixo de R$ 5.000" nunca vale junto.
+produto notebook = R$ 3500,00;
+regra atacado { quando qtd(notebook) >= 2   entao desconto 60% em notebook; }
+regra varejo  { quando total < R$ 5000,00   entao desconto 60% em notebook; }
+calcular;
