@@ -1,0 +1,6 @@
+# esperado: aceita
+# Desconto escalonado por valor do pedido: as faixas não se sobrepõem.
+produto camisa = R$ 89,90;
+regra ate_100   { quando total < R$ 100,00  entao desconto 60% em camisa; }
+regra acima_100 { quando total >= R$ 100,00 entao desconto 70% em camisa; }
+calcular;

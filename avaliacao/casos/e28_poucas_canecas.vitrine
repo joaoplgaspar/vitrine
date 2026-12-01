@@ -1,0 +1,5 @@
+# esperado: aceita
+# "Até 2 canecas" inclui 1 e 2 canecas: a regra tem efeito.
+produto caneca = R$ 29,90;
+regra poucas { quando qtd(caneca) <= 2 entao desconto 10% em caneca; }
+calcular;

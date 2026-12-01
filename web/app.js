@@ -127,8 +127,8 @@ async function texto(caminho) {
 }
 
 async function carregarExemplos(manifesto) {
-  const rotulo = { validos: "válidos", invalidos: "recusados" };
-  for (const grupo of ["validos", "invalidos"]) {
+  const rotulo = { validos: "válidos", invalidos: "recusados", avaliacao: "avaliação (30 casos)" };
+  for (const grupo of ["validos", "invalidos", "avaliacao"]) {
     const og = document.createElement("optgroup");
     og.label = rotulo[grupo];
     for (const ex of manifesto.exemplos.filter((e) => e.grupo === grupo)) {

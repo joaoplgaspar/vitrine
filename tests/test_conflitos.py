@@ -2,6 +2,7 @@
 import pytest
 
 from conftest import compilar, recusar
+from vitrine.conflitos import Faixa, _faixa_escalada
 
 PRODUTOS = "produto camiseta = R$ 49,90;\nproduto caneca = R$ 29,90;\n"
 
@@ -122,3 +123,44 @@ def test_fretes_iguais_nao_conflitam():
              "regra f1 { quando total >= R$ 100,00 entao frete R$ 0,00; }\n"
              "regra f2 { quando qtd(caneca) >= 2 entao frete R$ 0,00; }\n"
              "calcular;")
+
+
+# ---------- multiplicação por constante ----------
+
+@pytest.mark.parametrize("op, c, k, esperado", [
+    (">=", 10, 2, Faixa(5, None)),
+    (">=", 9, 2, Faixa(5, None)),     # 2x >= 9  ->  x >= 5
+    (">", 10, 2, Faixa(6, None)),
+    ("<=", 9, 2, Faixa(0, 4)),
+    ("<", 10, 2, Faixa(0, 4)),
+    ("<", 9, 2, Faixa(0, 4)),         # 2x < 9   ->  x <= 4
+    ("==", 10, 2, Faixa(5, 5)),
+    ("==", 9, 2, None),               # 2x == 9 não tem solução inteira
+])
+def test_faixa_escalada(op, c, k, esperado):
+    assert _faixa_escalada(op, c, k) == esperado
+
+
+def test_multiplicacao_por_constante_e_analisada():
+    # qtd(caneca) * 3 >= 9 é qtd >= 3, que nunca vale junto com qtd <= 2
+    compilar(PRODUTOS +
+             "regra trio  { quando qtd(caneca) * 3 >= 9 entao desconto 60% em caneca; }\n"
+             "regra dupla { quando 2 * qtd(caneca) <= 4 entao desconto 60% em caneca; }\n"
+             "calcular;")
+
+
+def test_multiplicacao_sem_solucao_inteira():
+    e = recusar(PRODUTOS + "regra r { quando qtd(caneca) * 2 == 3 entao frete R$ 0,00; } calcular;")
+    assert "nunca é verdadeira" in e.mensagem
+
+
+# ---------- regra sem efeito pelo total ----------
+
+def test_desconto_sem_efeito_pelo_total():
+    # com total < R$ 40,00 não cabe nenhuma camiseta de R$ 49,90
+    e = recusar(PRODUTOS + "regra r { quando total < R$ 40,00 entao desconto 50% em camiseta; } calcular;")
+    assert "nunca tem efeito" in e.mensagem
+
+
+def test_desconto_com_total_baixo_mas_possivel_e_aceito():
+    compilar(PRODUTOS + "regra r { quando total < R$ 40,00 entao desconto 50% em caneca; } calcular;")
